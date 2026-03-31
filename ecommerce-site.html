@@ -1,0 +1,751 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MonBoutique | Vente en ligne sécurisée</title>
+    <meta name="description" content="Vendez vos produits en ligne avec sécurité et simplicité. Interface intuitive pour gérer vos produits et faciliter les commandes clients.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#3b82f6",
+                        secondary: "#1e40af",
+                        accent: "#10b981",
+                        dark: "#1f2937",
+                        light: "#f9fafb"
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            transition: transform 0.3s ease;
+        }
+        .form-input:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 font-sans">
+    <!-- Header avec navigation -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="bg-primary text-white p-2 rounded-lg">
+                        <i class="fas fa-store text-xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-dark">MonBoutique</h1>
+                </div>
+                
+                <nav class="hidden md:block">
+                    <ul id="nav-menu" class="flex space-x-8"></ul>
+                </nav>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <button id="cart-toggle" class="p-2 rounded-full hover:bg-gray-100">
+                            <i class="fas fa-shopping-cart text-xl text-dark"></i>
+                            <span id="cart-count" class="cart-badge">0</span>
+                        </button>
+                        <div id="cart-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white shadow-xl rounded-lg border p-4 z-50">
+                            <h3 class="font-semibold text-lg mb-3">Panier</h3>
+                            <div id="cart-items" class="max-h-64 overflow-y-auto mb-3"></div>
+                            <div class="border-t pt-3">
+                                <div class="flex justify-between mb-3">
+                                    <span class="font-medium">Total:</span>
+                                    <span id="cart-total" class="font-bold text-primary">0,00 €</span>
+                                </div>
+                                <button id="checkout-btn" class="w-full bg-primary text-white py-2 rounded-lg hover:bg-secondary transition">Commander</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="mobile-menu-toggle" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Menu mobile -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 border-t pt-4">
+                <ul id="mobile-nav-menu" class="space-y-3"></ul>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Section héros -->
+        <section class="bg-gradient-to-r from-primary to-secondary text-white py-12 md:py-20">
+            <div class="container mx-auto px-4">
+                <div class="max-w-3xl">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-6">Vendez vos produits en ligne avec sécurité et simplicité</h2>
+                    <p class="text-xl mb-8 opacity-90">Une plateforme intuitive pour gérer votre boutique, mettre en ligne vos produits et faciliter les commandes de vos clients.</p>
+                    <div class="flex flex-wrap gap-4">
+                        <button id="add-product-btn" class="bg-white text-primary font-semibold py-3 px-6 rounded-lg hover:bg-gray-100 transition">Ajouter un produit</button>
+                        <button id="view-products-btn" class="bg-transparent border-2 border-white text-white font-semibold py-3 px-6 rounded-lg hover:bg-white/10 transition">Voir les produits</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section fonctionnalités -->
+        <section class="py-12 md:py-16">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center text-dark mb-12">Fonctionnalités principales</h2>
+                <div id="features-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+            </div>
+        </section>
+
+        <!-- Section produits -->
+        <section class="py-12 md:py-16 bg-white">
+            <div class="container mx-auto px-4">
+                <div class="flex justify-between items-center mb-10">
+                    <h2 class="text-3xl font-bold text-dark">Nos produits</h2>
+                    <div class="flex space-x-4">
+                        <select id="category-filter" class="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="all">Toutes catégories</option>
+                        </select>
+                        <button id="sort-products" class="bg-gray-100 hover:bg-gray-200 rounded-lg px-4 py-2 transition">
+                            <i class="fas fa-sort-amount-down mr-2"></i>Trier
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+                
+                <div class="text-center mt-12">
+                    <button id="load-more" class="bg-primary text-white font-semibold py-3 px-8 rounded-lg hover:bg-secondary transition">Charger plus de produits</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section ajout de produit (admin) -->
+        <section id="add-product-section" class="py-12 md:py-16 bg-gray-50 hidden">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center text-dark mb-10">Ajouter un produit</h2>
+                <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-lg p-6 md:p-8">
+                    <form id="product-form" class="space-y-6">
+                        <div>
+                            <label class="block text-dark font-medium mb-2">Nom du produit</label>
+                            <input type="text" id="product-name" class="w-full border rounded-lg px-4 py-3 form-input focus:outline-none" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-dark font-medium mb-2">Description</label>
+                            <textarea id="product-description" rows="4" class="w-full border rounded-lg px-4 py-3 form-input focus:outline-none" required></textarea>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-dark font-medium mb-2">Prix (€)</label>
+                                <input type="number" id="product-price" min="0" step="0.01" class="w-full border rounded-lg px-4 py-3 form-input focus:outline-none" required>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-dark font-medium mb-2">Catégorie</label>
+                                <select id="product-category" class="w-full border rounded-lg px-4 py-3 form-input focus:outline-none" required>
+                                    <option value="">Sélectionner une catégorie</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-dark font-medium mb-2">Image du produit</label>
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                                <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-3"></i>
+                                <p class="text-gray-600">Glissez-déposez une image ou <span class="text-primary cursor-pointer">parcourir</span></p>
+                                <input type="file" id="product-image" class="hidden" accept="image/*">
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-end space-x-4 pt-4">
+                            <button type="button" id="cancel-add" class="px-6 py-3 border rounded-lg hover:bg-gray-50 transition">Annuler</button>
+                            <button type="submit" class="bg-primary text-white font-semibold px-6 py-3 rounded-lg hover:bg-secondary transition">Ajouter le produit</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section processus de commande -->
+        <section class="py-12 md:py-16">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center text-dark mb-12">Processus de commande simple</h2>
+                <div id="process-steps" class="grid grid-cols-1 md:grid-cols-4 gap-8"></div>
+            </div>
+        </section>
+
+        <!-- Section sécurité -->
+        <section class="py-12 md:py-16 bg-dark text-white">
+            <div class="container mx-auto px-4">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h2 class="text-3xl font-bold mb-6">Vente sécurisée</h2>
+                    <p class="text-xl mb-10 opacity-90">Nous utilisons les dernières technologies de cryptage pour protéger les données de vos clients et sécuriser les transactions.</p>
+                    <div id="security-features" class="grid grid-cols-2 md:grid-cols-4 gap-6"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <div class="bg-primary text-white p-2 rounded-lg">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <h3 class="text-xl font-bold">MonBoutique</h3>
+                    </div>
+                    <p class="text-gray-300">Vendez vos produits en ligne avec une plateforme sécurisée et intuitive.</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-6">Liens rapides</h4>
+                    <ul id="footer-links" class="space-y-3"></ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-6">Catégories</h4>
+                    <ul id="footer-categories" class="space-y-3"></ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-6">Contact</h4>
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-envelope text-primary"></i>
+                            <span>contact@monboutique.com</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-phone text-primary"></i>
+                            <span>+33 1 23 45 67 89</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-map-marker-alt text-primary"></i>
+                            <span>Paris, France</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8">
+                        <h5 class="font-medium mb-4">Newsletter</h5>
+                        <div class="flex">
+                            <input type="email" placeholder="Votre email" class="flex-grow px-4 py-2 rounded-l-lg text-dark focus:outline-none">
+                            <button class="bg-primary px-4 py-2 rounded-r-lg hover:bg-secondary transition">S'inscrire</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-10 pt-6 text-center text-gray-400">
+                <p>&copy; 2023 MonBoutique. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de confirmation de commande -->
+    <div id="order-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 p-6">
+            <div class="text-center">
+                <div class="bg-green-100 text-green-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-check text-2xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-dark mb-3">Commande confirmée !</h3>
+                <p class="text-gray-600 mb-6">Votre commande a été passée avec succès. Vous recevrez un email de confirmation sous peu.</p>
+                <div class="flex justify-center space-x-4">
+                    <button id="close-modal" class="bg-primary text-white font-semibold px-6 py-3 rounded-lg hover:bg-secondary transition">Continuer les achats</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== COUCHE DE DONNÉES ==========
+        // Navigation
+        const navigationItems = [
+            { "label": "Accueil", "href": "#home", "icon": "fas fa-home" },
+            { "label": "Produits", "href": "#products", "icon": "fas fa-box" },
+            { "label": "Catégories", "href": "#categories", "icon": "fas fa-tags" },
+            { "label": "Comment ça marche", "href": "#process", "icon": "fas fa-play-circle" },
+            { "label": "Contact", "href": "#contact", "icon": "fas fa-envelope" }
+        ];
+
+        // Catégories de produits
+        const productCategories = [
+            { "id": "electronics", "name": "Électronique" },
+            { "id": "fashion", "name": "Mode & Vêtements" },
+            { "id": "home", "name": "Maison & Jardin" },
+            { "id": "sports", "name": "Sports & Loisirs" },
+            { "id": "books", "name": "Livres & Médias" },
+            { "id": "beauty", "name": "Beauté & Santé" }
+        ];
+
+        // Produits (exemples)
+        const productsData = [
+            { 
+                "id": 1, 
+                "name": "Smartphone Haut de Gamme", 
+                "description": "Smartphone avec écran OLED, 128Go de stockage et triple appareil photo.", 
+                "price": 799.99, 
+                "category": "electronics", 
+                "image": "https://picsum.photos/400/300?random=1",
+                "stock": 15,
+                "rating": 4.5
+            },
+            { 
+                "id": 2, 
+                "name": "Casque Audio Sans Fil", 
+                "description": "Casque Bluetooth avec réduction de bruit active et autonomie de 30h.", 
+                "price": 199.99, 
+                "category": "electronics", 
+                "image": "https://picsum.photos/400/300?random=2",
+                "stock": 8,
+                "rating": 4.2
+            },
+            { 
+                "id": 3, 
+                "name": "T-shirt Premium", 
+                "description": "T-shirt en coton bio, coupe moderne et design minimaliste.", 
+                "price": 29.99, 
+                "category": "fashion", 
+                "image": "https://picsum.photos/400/300?random=3",
+                "stock": 42,
+                "rating": 4.7
+            },
+            { 
+                "id": 4, 
+                "name": "Livre de Cuisine", 
+                "description": "Recettes gourmandes avec des ingrédients simples et photos magnifiques.", 
+                "price": 24.99, 
+                "category": "books", 
+                "image": "https://picsum.photos/400/300?random=4",
+                "stock": 23,
+                "rating": 4.8
+            },
+            { 
+                "id": 5, 
+                "name": "Set de Yoga", 
+                "description": "Tapis de yoga antidérapant avec accessoires inclus (sangle, brique).", 
+                "price": 49.99, 
+                "category": "sports", 
+                "image": "https://picsum.photos/400/300?random=5",
+                "stock": 17,
+                "rating": 4.4
+            },
+            { 
+                "id": 6, 
+                "name": "Lampe de Bureau LED", 
+                "description": "Lampe avec réglage d'intensité et température de couleur ajustable.", 
+                "price": 39.99, 
+                "category": "home", 
+                "image": "https://picsum.photos/400/300?random=6",
+                "stock": 31,
+                "rating": 4.6
+            },
+            { 
+                "id": 7, 
+                "name": "Crème Hydratante", 
+                "description": "Crème visage bio à l'aloe vera pour une peau hydratée toute la journée.", 
+                "price": 19.99, 
+                "category": "beauty", 
+                "image": "https://picsum.photos/400/300?random=7",
+                "stock": 28,
+                "rating": 4.3
+            },
+            { 
+                "id": 8, 
+                "name": "Sac à Dos Urbain", 
+                "description": "Sac à dos waterproof avec compartiment pour ordinateur 15 pouces.", 
+                "price": 59.99, 
+                "category": "fashion", 
+                "image": "https://picsum.photos/400/300?random=8",
+                "stock": 12,
+                "rating": 4.9
+            }
+        ];
+
+        // Fonctionnalités principales
+        const features = [
+            { 
+                "title": "Gestion simplifiée", 
+                "description": "Interface intuitive pour ajouter, modifier et supprimer vos produits en quelques clics.", 
+                "icon": "fas fa-sliders-h",
+                "color": "text-blue-500"
+            },
+            { 
+                "title": "Paiements sécurisés", 
+                "description": "Transactions cryptées avec les principales méthodes de paiement (CB, PayPal, etc.).", 
+                "icon": "fas fa-shield-alt",
+                "color": "text-green-500"
+            },
+            { 
+                "title": "Suivi des commandes", 
+                "description": "Tableau de bord pour suivre l'état de vos commandes et gérer les livraisons.", 
+                "icon": "fas fa-chart-line",
+                "color": "text-purple-500"
+            }
+        ];
+
+        // Étapes du processus de commande
+        const processSteps = [
+            { 
+                "step": "1", 
+                "title": "Ajoutez vos produits", 
+                "description": "Téléchargez vos produits avec photos, descriptions et prix en quelques minutes.", 
+                "icon": "fas fa-upload"
+            },
+            { 
+                "step": "2", 
+                "title": "Personnalisez votre boutique", 
+                "description": "Choisissez vos couleurs, logo et organisez vos produits par catégories.", 
+                "icon": "fas fa-paint-brush"
+            },
+            { 
+                "step": "3", 
+                "title": "Recevez des commandes", 
+                "description": "Les clients parcourent votre catalogue et passent commande facilement.", 
+                "icon": "fas fa-shopping-cart"
+            },
+            { 
+                "step": "4", 
+                "title": "Gérez et expédiez", 
+                "description": "Suivez les commandes, préparez les colis et suivez les livraisons.", 
+                "icon": "fas fa-shipping-fast"
+            }
+        ];
+
+        // Fonctionnalités de sécurité
+        const securityFeatures = [
+            { "title": "SSL 256-bit", "icon": "fas fa-lock" },
+            { "title": "Paiement crypté", "icon": "fas fa-credit-card" },
+            { "title": "Protection des données", "icon": "fas fa-database" },
+            { "title": "Conformité RGPD", "icon": "fas fa-user-shield" }
+        ];
+
+        // Liens du footer
+        const footerLinks = [
+            { "label": "Accueil", "href": "#home" },
+            { "label": "Produits", "href": "#products" },
+            { "label": "À propos", "href": "#about" },
+            { "label": "Contact", "href": "#contact" },
+            { "label": "Mentions légales", "href": "#legal" },
+            { "label": "Politique de confidentialité", "href": "#privacy" }
+        ];
+
+        // Panier (initialement vide)
+        let cart = [];
+        let displayedProducts = 4; // Nombre initial de produits affichés
+
+        // ========== FONCTIONS DE RENDU RÉUTILISABLES ==========
+        // Rendu des éléments de navigation
+        function renderNavItems(items) {
+            return items.map(item => 
+                `<li><a href="${item.href}" class="text-dark hover:text-primary font-medium transition flex items-center space-x-2">
+                    <i class="${item.icon}"></i>
+                    <span>${item.label}</span>
+                </a></li>`
+            ).join("");
+        }
+
+        // Rendu des produits
+        function renderProducts(products) {
+            return products.map(product => 
+                `<div class="product-card bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-lg transition">
+                    <div class="relative">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover" loading="lazy">
+                        ${product.stock < 10 ? `<span class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">Bientôt épuisé</span>` : ""}
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-dark truncate">${product.name}</h3>
+                            <span class="text-primary font-bold text-xl">${product.price.toFixed(2)} €</span>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">${product.description}</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="flex items-center">
+                                ${renderStars(product.rating)}
+                                <span class="text-sm text-gray-500 ml-2">${product.rating}</span>
+                            </div>
+                            <span class="text-sm text-gray-500">${product.stock} en stock</span>
+                        </div>
+                        <button class="add-to-cart w-full bg-primary text-white font-semibold py-2 rounded-lg hover:bg-secondary transition" data-id="${product.id}">
+                            <i class="fas fa-cart-plus mr-2"></i>Ajouter au panier
+                        </button>
+                    </div>
+                </div>`
+            ).join("");
+        }
+
+        // Rendu des étoiles de notation
+        function renderStars(rating) {
+            let stars = "";
+            for (let i = 1; i <= 5; i++) {
+                if (i <= Math.floor(rating)) {
+                    stars += '<i class="fas fa-star text-yellow-400"></i>';
+                } else if (i === Math.ceil(rating) && rating % 1 >= 0.5) {
+                    stars += '<i class="fas fa-star-half-alt text-yellow-400"></i>';
+                } else {
+                    stars += '<i class="far fa-star text-gray-300"></i>';
+                }
+            }
+            return stars;
+        }
+
+        // Rendu des fonctionnalités
+        function renderFeatures(items) {
+            return items.map(feature => 
+                `<div class="text-center p-6 bg-white rounded-xl shadow-sm border border-gray-100">
+                    <div class="${feature.color} text-4xl mb-4">
+                        <i class="${feature.icon}"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-dark mb-3">${feature.title}</h3>
+                    <p class="text-gray-600">${feature.description}</p>
+                </div>`
+            ).join("");
+        }
+
+        // Rendu des étapes du processus
+        function renderProcessSteps(steps) {
+            return steps.map(step => 
+                `<div class="text-center">
+                    <div class="bg-primary text-white w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-4">${step.step}</div>
+                    <div class="text-3xl text-primary mb-4">
+                        <i class="${step.icon}"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-dark mb-3">${step.title}</h3>
+                    <p class="text-gray-600">${step.description}</p>
+                </div>`
+            ).join("");
+        }
+
+        // Rendu des fonctionnalités de sécurité
+        function renderSecurityFeatures(features) {
+            return features.map(feature => 
+                `<div class="text-center">
+                    <div class="text-3xl text-primary mb-3">
+                        <i class="${feature.icon}"></i>
+                    </div>
+                    <h4 class="font-medium">${feature.title}</h4>
+                </div>`
+            ).join("");
+        }
+
+        // Rendu des liens du footer
+        function renderFooterLinks(links) {
+            return links.map(link => 
+                `<li><a href="${link.href}" class="text-gray-300 hover:text-white transition">${link.label}</a></li>`
+            ).join("");
+        }
+
+        // Rendu des catégories du footer
+        function renderFooterCategories(categories) {
+            return categories.map(category => 
+                `<li><a href="#${category.id}" class="text-gray-300 hover:text-white transition">${category.name}</a></li>`
+            ).join("");
+        }
+
+        // Rendu des éléments du panier
+        function renderCartItems(cartItems) {
+            if (cartItems.length === 0) {
+                return '<p class="text-gray-500 text-center py-4">Votre panier est vide</p>';
+            }
+            
+            return cartItems.map(item => 
+                `<div class="flex items-center justify-between py-3 border-b">
+                    <div class="flex items-center">
+                        <img src="${item.image}" alt="${item.name}" class="w-12 h-12 object-cover rounded">
+                        <div class="ml-3">
+                            <h4 class="font-medium text-sm">${item.name}</h4>
+                            <p class="text-primary font-bold">${item.price.toFixed(2)} €</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <button class="decrease-qty text-gray-500 hover:text-dark" data-id="${item.id}">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <span class="mx-2 font-medium">${item.quantity}</span>
+                        <button class="increase-qty text-gray-500 hover:text-dark" data-id="${item.id}">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button class="remove-item text-red-500 hover:text-red-700 ml-3" data-id="${item.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>`
+            ).join("");
+        }
+
+        // ========== INITIALISATION DE LA PAGE ==========
+        document.addEventListener("DOMContentLoaded", function() {
+            // Rendu de la navigation
+            document.getElementById("nav-menu").innerHTML = renderNavItems(navigationItems);
+            document.getElementById("mobile-nav-menu").innerHTML = renderNavItems(navigationItems);
+            
+            // Rendu des fonctionnalités
+            document.getElementById("features-grid").innerHTML = renderFeatures(features);
+            
+            // Rendu des produits initiaux
+            const initialProducts = productsData.slice(0, displayedProducts);
+            document.getElementById("products-grid").innerHTML = renderProducts(initialProducts);
+            
+            // Rendu des étapes du processus
+            document.getElementById("process-steps").innerHTML = renderProcessSteps(processSteps);
+            
+            // Rendu des fonctionnalités de sécurité
+            document.getElementById("security-features").innerHTML = renderSecurityFeatures(securityFeatures);
+            
+            // Rendu des liens du footer
+            document.getElementById("footer-links").innerHTML = renderFooterLinks(footerLinks);
+            document.getElementById("footer-categories").innerHTML = renderFooterCategories(productCategories);
+            
+            // Remplissage des sélecteurs de catégories
+            const categoryFilter = document.getElementById("category-filter");
+            const productCategorySelect = document.getElementById("product-category");
+            
+            productCategories.forEach(category => {
+                const option1 = document.createElement("option");
+                option1.value = category.id;
+                option1.textContent = category.name;
+                categoryFilter.appendChild(option1.cloneNode(true));
+                
+                const option2 = option1.cloneNode(true);
+                productCategorySelect.appendChild(option2);
+            });
+            
+            // Mise à jour du panier
+            updateCart();
+            
+            // ========== GESTION DES ÉVÉNEMENTS ==========
+            // Menu mobile
+            document.getElementById("mobile-menu-toggle").addEventListener("click", function() {
+                document.getElementById("mobile-menu").classList.toggle("hidden");
+            });
+            
+            // Panier - afficher/masquer
+            document.getElementById("cart-toggle").addEventListener("click", function(e) {
+                e.stopPropagation();
+                document.getElementById("cart-dropdown").classList.toggle("hidden");
+            });
+            
+            // Fermer le panier en cliquant à l'extérieur
+            document.addEventListener("click", function(e) {
+                const cartDropdown = document.getElementById("cart-dropdown");
+                const cartToggle = document.getElementById("cart-toggle");
+                
+                if (!cartDropdown.contains(e.target) && !cartToggle.contains(e.target)) {
+                    cartDropdown.classList.add("hidden");
+                }
+            });
+            
+            // Navigation par ancres
+            document.addEventListener("click", function(event) {
+                const link = event.target.closest("a[href^='#']");
+                if (!link) return;
+                
+                const href = link.getAttribute("href");
+                
+                // Gestion spéciale pour les sections
+                if (href === "#products") {
+                    event.preventDefault();
+                    document.getElementById("add-product-section").classList.add("hidden");
+                    document.querySelector("main").scrollIntoView({ behavior: "smooth" });
+                } 
+                else if (href === "#home") {
+                    event.preventDefault();
+                    document.getElementById("add-product-section").classList.add("hidden");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+                else if (href !== "#" && href.startsWith("#")) {
+                    event.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        target.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }
+                }
+                
+                // Fermer le menu mobile après clic
+                document.getElementById("mobile-menu").classList.add("hidden");
+            });
+            
+            // Bouton "Ajouter un produit"
+            document.getElementById("add-product-btn").addEventListener("click", function() {
+                document.getElementById("add-product-section").classList.remove("hidden");
+                document.getElementById("add-product-section").scrollIntoView({ behavior: "smooth" });
+            });
+            
+            // Bouton "Voir les produits"
+            document.getElementById("view-products-btn").addEventListener("click", function() {
+                document.getElementById("add-product-section").classList.add("hidden");
+                document.querySelector("main").scrollIntoView({ behavior: "smooth" });
+            });
+            
+            // Annuler l'ajout de produit
+            document.getElementById("cancel-add").addEventListener("click", function() {
+                document.getElementById("add-product-section").classList.add("hidden");
+                document.getElementById("product-form").reset();
+            });
+            
+            // Formulaire d'ajout de produit
+            document.getElementById("product-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Récupération des valeurs du formulaire
+                const name = document.getElementById("product-name").value;
+                const description = document.getElementById("product-description").value;
+                const price = parseFloat(document.getElementById("product-price").value);
+                const category = document.getElementById("product-category").value;
+                
+                // Validation
+                if (!name || !description || !price || !category) {
+                    alert("Veuillez remplir tous les champs obligatoires.");
+                    return;
+                }
+                
+                // Création d'un nouveau produit
+                const newProduct = {
+                    id: productsData.length + 1,
+                    name: name,
+                    description: description,
+                    price: price,
+                    category: category,
+                    image: `https://picsum.photos/400/300?random=${productsData.length + 20}`,
+                    stock: Math.floor(Math.random() * 50) + 1,
+                    rating: (Math.random() * 1.5 + 3.5).toFixed(1)
+                };
+                
+                // Ajout au tableau de produits
+                productsData.unshift(newProduct);
+                
+                // Réinitialisation du formulaire
+                document.getElementById("product-form").reset();
+                
+                // Masquage de la section
+                document.getElementById("add
